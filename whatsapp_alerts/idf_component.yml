@@ -1,0 +1,18 @@
+version: "1.0.0"
+description: Sends WhatsApp alerts through the official API, with Meta's Cloud API or with ArabyBot.
+url: https://arabybot.com/integrations/arduino?lang=en
+documentation: https://arabybot.com/developers?lang=en
+repository: https://github.com/arabybot/esp-whatsapp-alerts.git
+issues: https://github.com/arabybot/esp-whatsapp-alerts/issues
+license: MIT
+maintainers:
+  - ArabyBot <support@arabybot.com>
+tags:
+  - whatsapp
+  - notification
+  - alert
+  - message
+  - iot
+  - https
+dependencies:
+  idf: ">=5.3"

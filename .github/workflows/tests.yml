@@ -1,0 +1,82 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 1 * *"
+
+permissions:
+  contents: read
+
+jobs:
+  computer:
+    name: On a computer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh host_test/run.sh
+
+  build:
+    name: ${{ matrix.target }}, ESP-IDF ${{ matrix.idf }}
+    runs-on: ubuntu-latest
+    container: espressif/idf:release-v${{ matrix.idf }}
+    strategy:
+      fail-fast: false
+      matrix:
+        idf: ["5.3", "5.5", "6.1"]
+        target: [esp32, esp32s3, esp32c3, esp32c6]
+    defaults:
+      run:
+        shell: bash
+        working-directory: whatsapp_alerts/examples/button_alert
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          export EXTRA_CFLAGS="-Werror"
+          idf.py set-target ${{ matrix.target }} build
+          idf.py size-components 2> /dev/null | grep -i whatsapp_alerts || true
+
+  board:
+    name: On an emulated ESP32, ESP-IDF ${{ matrix.idf }}
+    runs-on: ubuntu-latest
+    container: espressif/idf:release-v${{ matrix.idf }}
+    strategy:
+      fail-fast: false
+      matrix:
+        idf: ["5.3", "5.5", "6.1"]
+    defaults:
+      run:
+        shell: bash
+        working-directory: test_app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          idf.py build
+      - name: Talk to both services
+        run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          idf.py qemu < /dev/null > board.log 2>&1 &
+          for i in $(seq 1 180); do grep -qE "^END|abort\(\)|Guru Meditation" board.log && break; sleep 1; done
+          pkill -f qemu-system || true
+          tail -n 60 board.log
+          python check.py board.log
+
+  package:
+    name: Package for the registry
+    runs-on: ubuntu-latest
+    container: espressif/idf:release-v5.5
+    defaults:
+      run:
+        shell: bash
+        working-directory: whatsapp_alerts
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          compote component pack --name whatsapp_alerts
+          tar -tzf dist/whatsapp_alerts_1.0.0.tgz | sort

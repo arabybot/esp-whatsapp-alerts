@@ -1,0 +1,3 @@
+# TLS runs on the stack of the task that sends.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y

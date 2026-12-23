@@ -1,0 +1,40 @@
+menu "WhatsApp alert"
+
+    choice EXAMPLE_SENDER
+        prompt "Send through"
+        default EXAMPLE_SENDER_META
+        config EXAMPLE_SENDER_META
+            bool "Meta's Cloud API"
+        config EXAMPLE_SENDER_ARABYBOT
+            bool "ArabyBot"
+    endchoice
+
+    config EXAMPLE_META_PHONE_NUMBER_ID
+        string "Id of the phone number"
+        depends on EXAMPLE_SENDER_META
+        help
+            The id, not the number itself. It stands on the WhatsApp page of your app on
+            developers.facebook.com, next to the access token.
+
+    config EXAMPLE_META_ACCESS_TOKEN
+        string "Access token"
+        depends on EXAMPLE_SENDER_META
+
+    config EXAMPLE_ARABYBOT_SEND_KEY
+        string "Send key"
+        depends on EXAMPLE_SENDER_ARABYBOT
+        help
+            From Developer tools in the dashboard of ArabyBot.
+
+    config EXAMPLE_TO
+        string "Your phone number, with its country code"
+
+    config EXAMPLE_BUTTON
+        int "Pin of the button or door contact"
+        default 0 if IDF_TARGET_ESP32 || IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3
+        default 9
+        help
+            The pin is pulled up, and the message goes out when it is connected to ground. The
+            default is the BOOT button of most boards.
+
+endmenu
