@@ -180,7 +180,7 @@ static esp_err_t send_locked(whatsapp_alerts_handle_t handle, wa_message_t *mess
     return err;
 }
 
-static esp_err_t send(whatsapp_alerts_handle_t handle, wa_message_t *message, whatsapp_alerts_result_t *result)
+static esp_err_t send_message(whatsapp_alerts_handle_t handle, wa_message_t *message, whatsapp_alerts_result_t *result)
 {
     whatsapp_alerts_result_t own;
     if (result == NULL) {
@@ -207,7 +207,7 @@ esp_err_t whatsapp_alerts_send_template(whatsapp_alerts_handle_t handle, const c
     for (size_t i = 0; good && i < count; ++i) {
         good = wa_good_text(values[i], LONGEST_VALUE);
     }
-    return good ? send(handle, &message, result) : WHATSAPP_ALERTS_ERR_BAD_TEXT;
+    return good ? send_message(handle, &message, result) : WHATSAPP_ALERTS_ERR_BAD_TEXT;
 }
 
 esp_err_t whatsapp_alerts_send_text(whatsapp_alerts_handle_t handle, const char *to, const char *text, whatsapp_alerts_result_t *result)
@@ -219,7 +219,7 @@ esp_err_t whatsapp_alerts_send_text(whatsapp_alerts_handle_t handle, const char 
     if (!wa_clean_number(to, message.to)) {
         return WHATSAPP_ALERTS_ERR_BAD_NUMBER;
     }
-    return wa_good_text(text, LONGEST_TEXT) ? send(handle, &message, result) : WHATSAPP_ALERTS_ERR_BAD_TEXT;
+    return wa_good_text(text, LONGEST_TEXT) ? send_message(handle, &message, result) : WHATSAPP_ALERTS_ERR_BAD_TEXT;
 }
 
 /* ---- The sender ---- */

@@ -8,6 +8,8 @@ for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
         said[part[1]] = part[2:]
     if part[0] in ("RESULT", "MEMORY"):
         print(line.strip())
+    if part[0] == "MEMORY":
+        print("::notice::" + ", ".join(part[1:]))
 
 wrong = 0
 for name, words in {"meta": "access token", "arabybot": "key"}.items():
